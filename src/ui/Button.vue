@@ -19,40 +19,48 @@ const attrs = useAttrs()
 </script>
 <style>
 .toolbar-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-    font-size: 16px;
-    width: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
     height: 32px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
     outline: none;
+    transition: background-color 0.15s, color 0.15s;
 }
 
 .toolbar-button>svg {
     width: 16px;
     height: 16px;
-}
-
-.toolbar-button:hover>svg {
-    color: dimgrey;
+    flex-shrink: 0;
+    pointer-events: none;
 }
 
 .toolbar-button:hover {
-    background-color: #f0f0f0;
-    border-radius: 4px;
-}
-
-.toolbar-button-disabled>svg {
-    color: rgba(16, 16, 16, 0.3);
-}
-
-.toolbar-button-disabled:hover {
-    background-color: unset;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
 }
 
 .toolbar-button-active {
-    background-color: #e8f0fe;
-    border-radius: 4px;
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.toolbar-button-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.toolbar-button-disabled:hover {
+    background-color: transparent;
 }
 </style>

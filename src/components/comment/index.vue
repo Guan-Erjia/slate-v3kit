@@ -94,8 +94,14 @@ const commentInfo = computed(() => {
 
 <style scoped>
 .comment {
-    background-color: #facc1521;
-    border-bottom: 2px solid #facc155c;
+    background-color: oklch(0.852 0.199 91.936 / 0.13);
+    border-bottom: 2px solid oklch(0.852 0.199 91.936 / 0.36);
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.comment:hover {
+    background-color: oklch(0.852 0.199 91.936 / 0.25);
+    border-bottom-color: oklch(0.852 0.199 91.936);
 }
 
 .comment-item-header {

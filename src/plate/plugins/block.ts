@@ -12,15 +12,7 @@ export const CodeBlockElement: FunctionalComponent<PlateElementProps> = (props, 
     {
       ...attributes,
       class: ['code-block', attributes.class],
-      style: mergeStyle(attributes.style, {
-        padding: '12px 16px',
-        borderRadius: '6px',
-        background: 'rgb(244, 244, 245)',
-        overflowX: 'auto',
-        fontFamily: 'monospace',
-        fontSize: '14px',
-        lineHeight: '1.6',
-      }),
+      style: mergeStyle(attributes.style),
     },
     h('code', null, slots.default?.()),
   )
@@ -33,7 +25,7 @@ export const CodeLineElement: FunctionalComponent<PlateElementProps> = (props, {
     'div',
     {
       ...attributes,
-      style: mergeStyle(attributes.style, { minHeight: '1.6em' }),
+      style: mergeStyle(attributes.style, { minHeight: '1.5em' }),
     },
     slots.default?.(),
   )

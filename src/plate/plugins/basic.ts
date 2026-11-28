@@ -71,6 +71,7 @@ export const ParagraphElement: FunctionalComponent<PlateElementProps> = (props, 
     'div',
     {
       ...attributes,
+      class: ['paragraph', attributes.class],
       style: mergeStyle(attributes.style, style),
     },
     slots.default?.(),

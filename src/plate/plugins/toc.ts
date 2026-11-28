@@ -16,13 +16,13 @@ export const TocElement: FunctionalComponent<PlateElementProps> = (props, { slot
   const { editor, attributes } = props
   const headings: Array<{ text: string; level: number; path: number[] }> = []
 
-  for (const [node, path] of Node.elements(editor as any, {
-    pass: ([candidate]: any[]) =>
-      typeof (candidate as any).type === 'string' && /^h[1-6]$/.test((candidate as any).type),
-  })) {
+  for (const [node, path] of Node.elements(editor as any)) {
+    const type = (node as any).type
+    if (typeof type !== 'string' || !/^h[1-6]$/.test(type)) continue
+
     headings.push({
       text: Node.string(node as any),
-      level: Number((node as any).type.slice(1)),
+      level: Number(type.slice(1)),
       path,
     })
   }

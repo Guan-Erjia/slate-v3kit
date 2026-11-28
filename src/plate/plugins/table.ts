@@ -13,9 +13,6 @@ export const TableElement: FunctionalComponent<PlateElementProps> = (props, { sl
       ...attributes,
       style: mergeStyle(attributes.style, {
         position: 'relative',
-        width: '100%',
-        borderCollapse: 'collapse',
-        margin: '12px 0',
       }),
     },
     h('tbody', null, slots.default?.()),

@@ -20,9 +20,4 @@ const onClick = () => {
     editor.tf.toggleMark(props.type)
 }
 </script>
-<style scoped>
-:deep(.toolbar-button) {
-    font-weight: 600;
-    font-size: 14px;
-}
-</style>
+

@@ -17,9 +17,9 @@ export const SuggestionLeaf: FunctionalComponent<PlateLeafProps> = (props, { slo
     {
       ...attributes,
       class: ['suggestion', attributes.class],
-      style: mergeStyle(attributes.style, {
-        backgroundColor: isRemove ? '#f4a4a4cc' : '#a4f4cfcc',
-      }),
+      style: mergeStyle(attributes.style, isRemove
+        ? { backgroundColor: '#fee2e2', color: '#b91c1c' }
+        : { backgroundColor: '#d1fae5', color: '#047857' }),
     },
     slots.default?.(),
   )

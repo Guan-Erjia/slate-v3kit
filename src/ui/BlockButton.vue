@@ -22,7 +22,11 @@ const onClick = () => {
 </script>
 <style scoped>
 :deep(.toolbar-button) {
+    min-width: 32px;
+    padding-inline: 5px;
+    font-size: 12px;
     font-weight: 600;
-    font-size: 13px;
+    letter-spacing: 0.01em;
 }
 </style>
+

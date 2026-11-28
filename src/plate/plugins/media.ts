@@ -19,7 +19,7 @@ export const ImageElement: FunctionalComponent<PlateElementProps> = (props, { sl
     {
       ...attributes,
       style: mergeStyle(attributes.style, {
-        margin: '12px 0',
+        margin: '10px 0',
         textAlign: element.attributes?.align ?? 'left',
       }),
     },
@@ -30,10 +30,10 @@ export const ImageElement: FunctionalComponent<PlateElementProps> = (props, { sl
         style: {
           maxWidth: '100%',
           width: element.width ?? '100%',
-          borderRadius: '6px',
+          borderRadius: '4px',
         },
       }),
-      caption ? h('figcaption', { style: { fontSize: '13px', color: '#6b7280', marginTop: '6px' } }, caption) : null,
+      caption ? h('figcaption', { style: { fontSize: '13px', color: 'var(--muted-foreground)', marginTop: '6px' } }, caption) : null,
       slots.default?.(),
     ],
   )
