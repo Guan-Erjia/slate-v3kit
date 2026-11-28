@@ -9,21 +9,13 @@
     </Button>
 </template>
 <script setup lang="ts">
-import { HistoryEditor } from 'slate-vue3/history';
 import Button from '../Button.vue'
-import { computed } from 'vue';
-import { useEditor } from 'slate-vue3';
+import { useEditorRef, useEditorState } from '../../plate'
 
-const editor = useEditor();
-const disabled = computed(() => {
-    if (HistoryEditor.isHistoryEditor(editor)) {
-        return editor.history.undos.length === 0;
-    }
-})
+const editor = useEditorRef()
+const disabled = useEditorState((current) => !current.history?.undos?.length)
 
 const onClickUndo = () => {
-    if (!disabled.value && HistoryEditor.isHistoryEditor(editor)) {
-        HistoryEditor.undo(editor);
-    }
+    if (!disabled.value) editor.tf.undo()
 }
 </script>

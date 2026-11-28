@@ -8,8 +8,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    ElButton: typeof import('element-plus/es')['ElButton']
-    ElPopover: typeof import('element-plus/es')['ElPopover']
+    Comment: typeof import('./src/components/comment/index.vue')['default']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
   }
 }

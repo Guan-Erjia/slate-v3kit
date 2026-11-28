@@ -11,7 +11,9 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "element-plus": "^2.10.7",
-    "slate-vue3": "^0.7.15",
+    "slate": "^0.147.4",
+    "slate-history": "^0.144.0",
+    "slate-vue3": "^2.4.1",
     "vue": "^3.5.18"
   },
   "devDependencies": {

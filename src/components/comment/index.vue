@@ -1,5 +1,6 @@
 <template>
-    <span ref="menuRef" class="comment">{{ leaf.text }}
+    <span ref="menuRef" class="comment">
+        <slot />
         <Teleport v-if="showComment" to="body">
             <div class="comment-content" :style="menuStyle">
                 <div class="comment-item" v-for="item in commentInfo?.comments">
@@ -17,8 +18,10 @@
     </span>
 </template>
 <script setup lang="ts">
+defineOptions({ inheritAttrs: false })
+
 import { useEditor, useFocused, useSelection, } from 'slate-vue3';
-import { Path } from 'slate-vue3/core';
+import { Path } from 'slate';
 import { DOMEditor } from 'slate-vue3/dom';
 import { computed, ref, type CSSProperties } from 'vue';
 import { discussionsData } from './uitls'
@@ -47,8 +50,11 @@ function getDetailedTimeDiff(startTime: Dayjs) {
 
 const props = defineProps<{
     leaf: {
-        comment: boolean,
-        comment_discussion1: boolean,
+        [key: string]: any,
+        text: string,
+    },
+    text?: {
+        [key: string]: any,
         text: string,
     },
 }>()
@@ -57,8 +63,13 @@ const inFocus = useFocused()
 const menuRef = ref<HTMLDivElement>()
 const selection = useSelection()
 const showComment = computed(() => {
-    const path = DOMEditor.findPath(editor, props.leaf)
-    return selection.value && inFocus.value && Path.equals(selection.value.focus.path, path)
+    if (!selection.value || !inFocus.value) return false
+    try {
+        const path = DOMEditor.findPath(editor, (props.text ?? props.leaf) as any)
+        return Path.equals(selection.value.focus.path, path)
+    } catch {
+        return false
+    }
 })
 
 const menuStyle = computed(() => {

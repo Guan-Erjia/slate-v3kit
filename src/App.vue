@@ -1,98 +1,41 @@
 <script setup lang="ts">
-import { Slate, Editable, type RenderElementProps, useInheritRef } from 'slate-vue3';
-import { createEditor } from 'slate-vue3/core';
-import { withDOM } from 'slate-vue3/dom';
-import { withHistory } from 'slate-vue3/history';
+import { KEYS, Plate, PlateContent } from './plate';
+import { createAppEditor } from './plate/editor/create-editor';
+import { initialChildren } from './utils/initial-children';
 import Toolbar from './ui/Toolbar.vue';
 import Undo from './ui/history/Undo.vue';
 import Redo from './ui/history/Redo.vue';
 import ButtonGroup from './ui/ButtonGroup.vue';
-import { initialChildren } from './utils/initial-children';
-import { Files } from '@element-plus/icons-vue';
-import { h } from 'vue';
-import { ElIcon } from 'element-plus';
-import Comment from './components/comment/index.vue';
+import MarkButton from './ui/MarkButton.vue';
+import BlockButton from './ui/BlockButton.vue';
 
-const editor = withHistory(withDOM(createEditor()))
-editor.children = initialChildren as any
-
-const renderElement = ({ element, children, attributes }: RenderElementProps) => {
-  switch (element.type) {
-    case 'p':
-      return h('div', attributes, children);
-    case 'h1':
-      return h('h1', attributes, children);
-    case 'h2':
-      return h('h2', attributes, children);
-    case 'h3':
-      return h('h3', attributes, children);
-    case 'h4':
-      return h('h4', attributes, children);
-    case 'h5':
-      return h('h5', attributes, children);
-    case 'h6':
-      return h('h6', attributes, children);
-    case 'a':
-      return h('a', attributes, children);
-    case 'table':
-      return h('table', {
-        style: {
-          position: 'relative',
-        }
-      }, h('tbody', attributes, children))
-    case 'tr':
-      return h('tr', attributes, children)
-    case 'td':
-      return h('td', attributes, children)
-    case 'th':
-      return h('th', attributes, children)
-    case 'img':
-      return h('img', { ...attributes, src: element.url }, children)
-    case 'blockquote':
-      return h('blockquote', attributes, children)
-    case 'mention':
-      return h('div', { ...attributes, contentEditable: false, class: 'mention' }, element.value)
-    case 'file':
-      return h('div', { ...attributes, class: 'file' }, [
-        h(ElIcon, { size: 20 },
-          () => h(Files)
-        ),
-        h('span', element.name)
-      ])
-    case 'audio':
-      return h('audio', { ...attributes, controls: true, src: element.url, class: 'audio' }, children)
-  }
-  return h('div', attributes, children); // Default rendering
-};
-
-const renderLeaf = ({ attributes, children, leaf, leafPosition }: any) => {
-  if (leaf.kbd) {
-    return h('kbd', attributes, children);
-  }
-  if (leaf.suggestion) {
-    const colorMap = {
-      insert: '#a4f4cfcc',
-      remove: '#f4a4a4cc',
-    }
-    return h('span', { ...attributes, style: { backgroundColor: '#a4f4cfcc' } }, children);
-  }
-  if (leaf.comment) {
-    return h(Comment, { ...useInheritRef(attributes), leaf, leafPosition }, () => children)
-  }
-  return h('span', attributes, children);
-};
+const editor = createAppEditor(initialChildren as any);
 </script>
 
 <template>
-  <Slate :editor="editor" :render-element="renderElement" :render-leaf="renderLeaf">
+  <Plate :editor="editor">
     <Toolbar>
       <ButtonGroup>
         <Undo />
         <Redo />
       </ButtonGroup>
+      <ButtonGroup>
+        <MarkButton :type="KEYS.bold" title="Bold (Ctrl/Cmd+B)"><strong>B</strong></MarkButton>
+        <MarkButton :type="KEYS.italic" title="Italic (Ctrl/Cmd+I)"><em>I</em></MarkButton>
+        <MarkButton :type="KEYS.underline" title="Underline (Ctrl/Cmd+U)"><u>U</u></MarkButton>
+        <MarkButton :type="KEYS.strikethrough" title="Strikethrough"><s>S</s></MarkButton>
+        <MarkButton :type="KEYS.code" title="Inline code"><code>&lt;/&gt;</code></MarkButton>
+      </ButtonGroup>
+      <ButtonGroup>
+        <BlockButton :type="KEYS.p" title="Paragraph">P</BlockButton>
+        <BlockButton :type="KEYS.h1" title="Heading 1">H1</BlockButton>
+        <BlockButton :type="KEYS.h2" title="Heading 2">H2</BlockButton>
+        <BlockButton :type="KEYS.h3" title="Heading 3">H3</BlockButton>
+        <BlockButton :type="KEYS.blockquote" title="Blockquote">Quote</BlockButton>
+      </ButtonGroup>
     </Toolbar>
-    <Editable class="editable" />
-  </Slate>
+    <PlateContent class="editable" />
+  </Plate>
 </template>
 
 <style>
@@ -128,6 +71,8 @@ const renderLeaf = ({ attributes, children, leaf, leafPosition }: any) => {
   padding: 4px 8px;
   border-radius: 6px;
   cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 
 .editable .file:hover {
@@ -147,5 +92,34 @@ const renderLeaf = ({ attributes, children, leaf, leafPosition }: any) => {
   font-family: monospace;
   font-size: 14px;
   line-height: 20px;
+}
+
+.editable table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.editable th,
+.editable td {
+  border: 1px solid rgb(228, 228, 231);
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.editable th {
+  background-color: rgb(244, 244, 245);
+  font-weight: 600;
+}
+
+.editable blockquote {
+  margin: 12px 0;
+  padding-left: 16px;
+  border-left: 3px solid rgb(228, 228, 231);
+  color: rgb(82, 82, 91);
+}
+
+.editable .toc {
+  margin: 8px 0 16px;
 }
 </style>

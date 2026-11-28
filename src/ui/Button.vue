@@ -1,7 +1,8 @@
 <template>
     <ElTooltip :content="props.title" :visible="props.disabled ? false : undefined" effect="dark" :show-after="150"
         :hide-after="0" :show-arrow="false">
-        <button v-bind="attrs" class="toolbar-button" :class="{ 'toolbar-button-disabled': props.disabled }">
+        <button v-bind="attrs" class="toolbar-button"
+            :class="{ 'toolbar-button-disabled': props.disabled, 'toolbar-button-active': props.active }">
             <slot></slot>
         </button>
     </ElTooltip>
@@ -12,6 +13,7 @@ import { useAttrs } from 'vue';
 const props = defineProps<{
     title?: string
     disabled?: boolean
+    active?: boolean
 }>()
 const attrs = useAttrs()
 </script>
@@ -47,5 +49,10 @@ const attrs = useAttrs()
 
 .toolbar-button-disabled:hover {
     background-color: unset;
+}
+
+.toolbar-button-active {
+    background-color: #e8f0fe;
+    border-radius: 4px;
 }
 </style>
