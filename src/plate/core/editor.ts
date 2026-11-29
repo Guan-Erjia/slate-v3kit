@@ -11,7 +11,12 @@ export function createDefaultApi(editor: PlateEditor): AnyObject {
   return {
     isMarkActive: (type: string) => {
       const marks = Editor.marks(editor as any) as AnyObject | null
-      return marks?.[type] === true
+      const value = marks?.[type]
+      return value !== undefined && value !== null && value !== false
+    },
+    getMark: (type: string) => {
+      const marks = Editor.marks(editor as any) as AnyObject | null
+      return marks?.[type]
     },
     isBlockActive: (type: string) => {
       const { selection } = editor

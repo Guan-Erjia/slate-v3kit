@@ -1,14 +1,59 @@
 import { Editor, Element, Transforms } from 'slate'
 import { createPlatePlugin } from '../core/create-plugin'
-import type { PlatePlugin } from '../core/types'
+import type { PlateEditor, PlatePlugin } from '../core/types'
 import { KEYS } from './keys'
 
 const blockMatch = (editor: any) => (node: any) =>
   Element.isElement(node) && Editor.isBlock(editor, node)
 
+function getSelectedBlocks(editor: PlateEditor): Array<[any, number[]]> {
+  const { selection } = editor
+  if (!selection) return []
+
+  return Array.from(
+    Editor.nodes(editor as any, { at: selection, match: blockMatch(editor) }),
+  ) as Array<[any, number[]]>
+}
+
+function setList(editor: PlateEditor, listStyleType: string): boolean {
+  const blocks = getSelectedBlocks(editor)
+  if (!blocks.length) return false
+
+  const isActive = blocks.every(([node]) => node.listStyleType === listStyleType)
+
+  if (isActive) {
+    Transforms.unsetNodes(editor as any, ['listStyleType', 'indent', 'checked'], {
+      match: blockMatch(editor),
+    })
+  } else {
+    Transforms.setNodes(
+      editor as any,
+      { type: KEYS.p, listStyleType, indent: 0, checked: false },
+      { match: blockMatch(editor) },
+    )
+  }
+
+  return true
+}
+
+function changeIndent(editor: PlateEditor, delta: number): boolean {
+  const blocks = getSelectedBlocks(editor)
+  if (!blocks.length) return false
+
+  const isList = blocks.some(([node]) => !!node.listStyleType)
+  if (!isList) return false
+
+  const current = Math.max(...blocks.map(([node]) => node.indent ?? 0))
+  const next = Math.min(Math.max(current + delta, 0), 4)
+
+  if (next === current) return true
+
+  Transforms.setNodes(editor as any, { indent: next }, { match: blockMatch(editor) })
+  return true
+}
+
 /**
- * Plate keeps list metadata on paragraph nodes (`listStyleType`, `indent`)
- * instead of separate list elements. This plugin owns those transforms.
+ * Plate stores list metadata on paragraph nodes (`listStyleType` / `indent`).
  */
 export const ListPlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.list,
@@ -19,61 +64,32 @@ export const ListPlugin: PlatePlugin = createPlatePlugin({
       styleKey: 'listStyleType',
     },
   },
-}).extendTransforms(({ editor }) => {
-  const match = blockMatch(editor)
+  shortcuts: {
+    toggleBulleted: { keys: ['Mod+Alt+1'] },
+    toggleNumbered: { keys: ['Mod+Alt+2'] },
+    indent: { keys: ['Tab'] },
+    outdent: { keys: ['Shift+Tab'] },
+  },
+})
+  .extendApi(({ editor }) => ({
+    list: {
+      isActive: (listStyleType: string) => {
+        const blocks = getSelectedBlocks(editor)
+        return blocks.length > 0 && blocks.every(([node]) => node.listStyleType === listStyleType)
+      },
+      isIndented: () => {
+        const blocks = getSelectedBlocks(editor)
+        return blocks.some(([node]) => (node.indent ?? 0) > 0)
+      },
+    },
+  }))
+  .extendTransforms(({ editor }) => ({
+    toggle: () => setList(editor, 'disc'),
+    toggleBulleted: () => setList(editor, 'disc'),
+    toggleNumbered: () => setList(editor, 'decimal'),
+    toggleTodo: () => setList(editor, 'todo'),
+    indent: () => changeIndent(editor, 1),
+    outdent: () => changeIndent(editor, -1),
+  })) as PlatePlugin
 
-  const toggleList = () => {
-    const { selection } = editor
-    if (!selection) return
-
-    const blocks = Array.from(
-      Editor.nodes(editor as any, { at: selection, match }),
-    ) as Array<[any, number[]]>
-
-    if (!blocks.length) return
-
-    const isList = blocks.every(([node]) => !!node.listStyleType)
-
-    if (isList) {
-      Transforms.unsetNodes(editor as any, 'listStyleType', { match })
-    } else {
-      Transforms.setNodes(editor as any, { listStyleType: 'disc' }, { match })
-    }
-  }
-
-  const indent = () => {
-    const { selection } = editor
-    if (!selection) return
-
-    const blocks = Array.from(
-      Editor.nodes(editor as any, { at: selection, match }),
-    ) as Array<[any, number[]]>
-
-    if (!blocks.length) return
-
-    Transforms.setNodes(
-      editor as any,
-      { indent: Math.min((blocks[0][0].indent ?? 0) + 1, 4) },
-      { match },
-    )
-  }
-
-  const outdent = () => {
-    const { selection } = editor
-    if (!selection) return
-
-    const blocks = Array.from(
-      Editor.nodes(editor as any, { at: selection, match }),
-    ) as Array<[any, number[]]>
-
-    if (!blocks.length) return
-
-    Transforms.setNodes(
-      editor as any,
-      { indent: Math.max((blocks[0][0].indent ?? 0) - 1, 0) },
-      { match },
-    )
-  }
-
-  return { toggle: toggleList, indent, outdent }
-}) as PlatePlugin
+export { getSelectedBlocks as getSelectedListBlocks }

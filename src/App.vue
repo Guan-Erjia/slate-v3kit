@@ -1,4 +1,21 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import {
+  Bold,
+  Code,
+  Download,
+  FileUp,
+  Highlighter,
+  Image as ImageIcon,
+  Italic,
+  Music,
+  Sparkles,
+  SquareChevronDown,
+  Strikethrough,
+  Underline,
+  Upload,
+  Video,
+} from 'lucide-vue-next';
 import { KEYS, Plate, PlateContent } from './plate';
 import { createAppEditor } from './plate/editor/create-editor';
 import { initialChildren } from './utils/initial-children';
@@ -7,66 +24,88 @@ import Undo from './ui/history/Undo.vue';
 import Redo from './ui/history/Redo.vue';
 import ButtonGroup from './ui/ButtonGroup.vue';
 import MarkButton from './ui/MarkButton.vue';
-import BlockButton from './ui/BlockButton.vue';
+import ListButton from './ui/ListButton.vue';
+import LinkButton from './ui/LinkButton.vue';
+import MentionButton from './ui/MentionButton.vue';
+import ColorButton from './ui/ColorButton.vue';
+import AlignButton from './ui/AlignButton.vue';
+import LineHeightButton from './ui/LineHeightButton.vue';
+import TableButton from './ui/TableButton.vue';
+import EmojiButton from './ui/EmojiButton.vue';
+import FloatingToolbar from './ui/FloatingToolbar.vue';
+import BlockTypeDropdown from './ui/BlockTypeDropdown.vue';
+import InsertMenu from './ui/InsertMenu.vue';
+import FontSizeControl from './ui/FontSizeControl.vue';
+import MoreMenu from './ui/MoreMenu.vue';
+import PlaceholderButton from './ui/PlaceholderButton.vue';
+import CommentCount from './ui/CommentCount.vue';
+import ModeButton from './ui/ModeButton.vue';
 
 const editor = createAppEditor(initialChildren as any);
+const readOnly = ref(false);
 </script>
 
 <template>
-  <Plate :editor="editor">
-    <Toolbar>
+  <Plate :editor="editor" :read-only="readOnly">
+        <Toolbar>
       <ButtonGroup>
         <Undo />
         <Redo />
       </ButtonGroup>
       <ButtonGroup>
-        <MarkButton :type="KEYS.bold" title="Bold (Ctrl/Cmd+B)">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 4h8a4 4 0 0 1 0 8H6z" />
-            <path d="M6 12h9a4 4 0 0 1 0 8H6z" />
-          </svg>
-        </MarkButton>
-        <MarkButton :type="KEYS.italic" title="Italic (Ctrl/Cmd+I)">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="19" x2="10" y1="4" y2="4" />
-            <line x1="14" x2="5" y1="20" y2="20" />
-            <line x1="15" x2="9" y1="4" y2="20" />
-          </svg>
-        </MarkButton>
-        <MarkButton :type="KEYS.underline" title="Underline (Ctrl/Cmd+U)">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 4v6a6 6 0 0 0 12 0V4" />
-            <line x1="4" x2="20" y1="20" y2="20" />
-          </svg>
-        </MarkButton>
-        <MarkButton :type="KEYS.strikethrough" title="Strikethrough">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 4H9a3 3 0 0 0-2.83 4" />
-            <path d="M14 12a4 4 0 0 1 0 8H6" />
-            <line x1="4" x2="20" y1="12" y2="12" />
-          </svg>
-        </MarkButton>
-        <MarkButton :type="KEYS.code" title="Inline code (Ctrl/Cmd+E)">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        </MarkButton>
+        <PlaceholderButton title="AI"><Sparkles /></PlaceholderButton>
       </ButtonGroup>
       <ButtonGroup>
-        <BlockButton :type="KEYS.p" title="Paragraph">P</BlockButton>
-        <BlockButton :type="KEYS.h1" title="Heading 1">H1</BlockButton>
-        <BlockButton :type="KEYS.h2" title="Heading 2">H2</BlockButton>
-        <BlockButton :type="KEYS.h3" title="Heading 3">H3</BlockButton>
-        <BlockButton :type="KEYS.blockquote" title="Blockquote">Quote</BlockButton>
+        <PlaceholderButton title="Export"><Download /></PlaceholderButton>
+        <PlaceholderButton title="Import"><Upload /></PlaceholderButton>
+      </ButtonGroup>
+      <ButtonGroup>
+        <InsertMenu />
+        <BlockTypeDropdown />
+        <FontSizeControl />
+      </ButtonGroup>
+      <ButtonGroup>
+        <MarkButton :type="KEYS.bold" title="Bold"><Bold /></MarkButton>
+        <MarkButton :type="KEYS.italic" title="Italic"><Italic /></MarkButton>
+        <MarkButton :type="KEYS.underline" title="Underline"><Underline /></MarkButton>
+        <MarkButton :type="KEYS.strikethrough" title="Strikethrough"><Strikethrough /></MarkButton>
+        <MarkButton :type="KEYS.code" title="Inline code"><Code /></MarkButton>
+        <ColorButton mark="color" title="Text color" />
+        <ColorButton mark="backgroundColor" title="Background color" />
+      </ButtonGroup>
+      <ButtonGroup>
+        <AlignButton title="Align" />
+        <ListButton action="toggleBulleted" title="Bulleted list" />
+        <ListButton action="toggleNumbered" title="Numbered list" />
+        <ListButton action="toggleTodo" title="Todo list" />
+        <PlaceholderButton title="Toggle block"><SquareChevronDown /></PlaceholderButton>
+      </ButtonGroup>
+      <ButtonGroup>
+        <LinkButton />
+        <TableButton />
+        <EmojiButton />
+        <MentionButton />
+      </ButtonGroup>
+      <ButtonGroup>
+        <PlaceholderButton title="Image"><ImageIcon /></PlaceholderButton>
+        <PlaceholderButton title="Video"><Video /></PlaceholderButton>
+        <PlaceholderButton title="Audio"><Music /></PlaceholderButton>
+        <PlaceholderButton title="File"><FileUp /></PlaceholderButton>
+      </ButtonGroup>
+      <ButtonGroup>
+        <LineHeightButton title="Line height" />
+        <ListButton action="outdent" title="Decrease indent" />
+        <ListButton action="indent" title="Increase indent" />
+        <MoreMenu />
+      </ButtonGroup>
+      <ButtonGroup>
+        <MarkButton type="highlight" title="Highlight"><Highlighter /></MarkButton>
+        <CommentCount />
+        <ModeButton v-model="readOnly" />
       </ButtonGroup>
     </Toolbar>
-    <PlateContent class="editable" placeholder="Type something..." :spellcheck="false" />
+    <PlateContent class="editable" placeholder="Type something..." :spellcheck="false" :read-only="readOnly" />
+    <FloatingToolbar />
   </Plate>
 </template>
 
@@ -337,9 +376,23 @@ const editor = createAppEditor(initialChildren as any);
   border-radius: 2px;
 }
 
+.editable mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background-color: var(--highlight);
+  color: inherit;
+}
+
+.editable input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--foreground);
+}
+
 .editable [data-slate-placeholder] {
   color: var(--muted-foreground);
   opacity: 0.8;
   font-style: normal;
 }
 </style>
+

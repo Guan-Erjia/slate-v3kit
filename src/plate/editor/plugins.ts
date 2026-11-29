@@ -9,6 +9,11 @@ import { MediaKit } from '../plugins/media'
 import { AnnotationKit } from '../plugins/annotations'
 import { ListPlugin } from '../plugins/list'
 import { TocPlugin } from '../plugins/toc'
+import { AutoformatPlugin } from '../plugins/autoformat'
+import { ExitBreakPlugin } from '../plugins/exit-break'
+import { TrailingBlockPlugin } from '../plugins/trailing-block'
+import { NodeIdPlugin } from '../plugins/node-id'
+import { TextStyleKit } from '../plugins/styles'
 
 /**
  * The app's plugin registry. Adding/removing a feature is now a matter of
@@ -17,6 +22,7 @@ import { TocPlugin } from '../plugins/toc'
 export const appPlugins: PlatePlugin[] = [
   HistoryPlugin,
   BasicMarksPlugin,
+  TextStyleKit,
   BasicBlocksPlugin,
   CodeBlockKit,
   HorizontalRulePlugin,
@@ -26,4 +32,8 @@ export const appPlugins: PlatePlugin[] = [
   TocPlugin,
   ListPlugin,
   AnnotationKit,
+  AutoformatPlugin,
+  ExitBreakPlugin,
+  TrailingBlockPlugin,
+  NodeIdPlugin,
 ]

@@ -1,7 +1,7 @@
 <template>
     <ElTooltip :content="props.title" :visible="props.disabled ? false : undefined" effect="dark" :show-after="150"
         :hide-after="0" :show-arrow="false">
-        <button v-bind="attrs" class="toolbar-button"
+        <button v-bind="attrs" class="toolbar-button" :title="props.title"
             :class="{ 'toolbar-button-disabled': props.disabled, 'toolbar-button-active': props.active }">
             <slot></slot>
         </button>

@@ -1,4 +1,5 @@
 import { h, type FunctionalComponent } from 'vue'
+import { Transforms } from 'slate'
 import { createPlatePlugin } from '../core/create-plugin'
 import type { PlateElementProps, PlatePlugin } from '../core/types'
 import { mergeStyle } from '../core/utils'
@@ -52,20 +53,55 @@ export const ParagraphElement: FunctionalComponent<PlateElementProps> = (props, 
   const element = props.element as any
   const attributes = props.attributes ?? {}
   const style: Record<string, any> = {}
+  const isTodo = element.listStyleType === 'todo'
 
   if (element.indent) {
     style.marginLeft = `${element.indent * 24}px`
   }
 
-  if (element.listStyleType) {
+  if (element.listStyleType && !isTodo) {
     style.display = 'list-item'
     style.listStyleType = element.listStyleType
     style.marginLeft = `${(element.indent ?? 0) * 24 + 8}px`
   }
 
-  if (element.attributes?.align) {
+  if (isTodo) {
+    style.display = 'flex'
+    style.alignItems = 'flex-start'
+    style.gap = '8px'
+    style.listStyleType = 'none'
+    style.marginLeft = `${(element.indent ?? 0) * 24 + 4}px`
+  }
+
+  if (element.align) {
+    style.textAlign = element.align
+  } else if (element.attributes?.align) {
     style.textAlign = element.attributes.align
   }
+
+  if (element.lineHeight) {
+    style.lineHeight = element.lineHeight
+  }
+
+  const content = isTodo
+    ? [
+        h('input', {
+          type: 'checkbox',
+          checked: !!element.checked,
+          contentEditable: false,
+          style: { marginTop: '6px', cursor: 'pointer' },
+          onChange: () => {
+            if (!props.path) return
+            Transforms.setNodes(
+              props.editor as any,
+              { checked: !element.checked },
+              { at: props.path },
+            )
+          },
+        }),
+        h('div', { style: { flex: '1 1 auto' } }, slots.default?.()),
+      ]
+    : slots.default?.()
 
   return h(
     'div',
@@ -74,7 +110,7 @@ export const ParagraphElement: FunctionalComponent<PlateElementProps> = (props, 
       class: ['paragraph', attributes.class],
       style: mergeStyle(attributes.style, style),
     },
-    slots.default?.(),
+    content,
   )
 }
 
