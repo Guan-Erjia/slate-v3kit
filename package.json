@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
+    "@types/katex": "^0.16.8",
     "element-plus": "^2.10.7",
+    "katex": "^0.19.1",
     "lucide-vue-next": "^1.0.0",
     "slate": "^0.147.4",
     "slate-history": "^0.144.0",

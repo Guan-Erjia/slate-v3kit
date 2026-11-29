@@ -33,6 +33,15 @@ export const KEYS = {
   suggestion: 'suggestion',
   history: 'history',
   list: 'list',
+  callout: 'callout',
+  toggle: 'toggle',
+  columnGroup: 'column_group',
+  column: 'column',
+  date: 'date',
+  equation: 'equation',
+  inlineEquation: 'inline_equation',
+  footnote: 'footnote',
+  footnoteDefinition: 'footnote_definition',
 } as const
 
 export type Key = (typeof KEYS)[keyof typeof KEYS]

@@ -40,6 +40,9 @@ import MoreMenu from './ui/MoreMenu.vue';
 import PlaceholderButton from './ui/PlaceholderButton.vue';
 import CommentCount from './ui/CommentCount.vue';
 import ModeButton from './ui/ModeButton.vue';
+import SlashMenu from './ui/SlashMenu.vue';
+import MentionMenu from './ui/MentionMenu.vue';
+import BlockMenu from './ui/BlockMenu.vue';
 
 const editor = createAppEditor(initialChildren as any);
 const readOnly = ref(false);
@@ -106,6 +109,9 @@ const readOnly = ref(false);
     </Toolbar>
     <PlateContent class="editable" placeholder="Type something..." :spellcheck="false" :read-only="readOnly" />
     <FloatingToolbar />
+    <SlashMenu />
+    <MentionMenu />
+    <BlockMenu />
   </Plate>
 </template>
 
@@ -381,6 +387,141 @@ const readOnly = ref(false);
   border-radius: 2px;
   background-color: var(--highlight);
   color: inherit;
+}
+
+.editable .callout {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 16px 16px 16px 12px;
+  border-radius: 4px;
+}
+
+.editable .callout-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.editable .callout-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.editable .toggle-block {
+  position: relative;
+  padding-left: 24px;
+}
+
+.editable .toggle-button {
+  position: absolute;
+  top: 4px;
+  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.editable .toggle-button:hover {
+  background: var(--muted);
+}
+
+.editable .toggle-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s;
+}
+
+.editable .column-group {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.editable .column-item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.editable .date-node {
+  display: inline-flex;
+  vertical-align: baseline;
+}
+
+.editable .date-input {
+  padding: 1px 4px;
+  border: none;
+  border-radius: 4px;
+  background: var(--muted);
+  color: inherit;
+  font: inherit;
+  font-size: 0.95em;
+}
+
+.editable .equation-block {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: oklch(0.97 0 0 / 0.5);
+  text-align: center;
+  cursor: pointer;
+}
+
+.editable .inline-equation {
+  display: inline-block;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.editable .equation-placeholder {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.editable .footnote-ref {
+  color: var(--brand);
+  font-size: 12px;
+  vertical-align: super;
+  cursor: pointer;
+}
+
+.editable .footnote-definition {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.9em;
+}
+
+.editable .footnote-index {
+  color: var(--muted-foreground);
+}
+
+.editable .footnote-content {
+  flex: 1 1 auto;
+}
+
+.editable hr {
+  height: 1px;
+  margin: 16px 0;
+  border: none;
+  background: var(--border);
 }
 
 .editable input[type='checkbox'] {

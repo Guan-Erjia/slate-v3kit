@@ -14,6 +14,8 @@ import { ExitBreakPlugin } from '../plugins/exit-break'
 import { TrailingBlockPlugin } from '../plugins/trailing-block'
 import { NodeIdPlugin } from '../plugins/node-id'
 import { TextStyleKit } from '../plugins/styles'
+import { BlockExtrasKit } from '../plugins/blocks-extra'
+import { InlineExtrasKit } from '../plugins/inline-extra'
 
 /**
  * The app's plugin registry. Adding/removing a feature is now a matter of
@@ -24,9 +26,11 @@ export const appPlugins: PlatePlugin[] = [
   BasicMarksPlugin,
   TextStyleKit,
   BasicBlocksPlugin,
+  BlockExtrasKit,
   CodeBlockKit,
   HorizontalRulePlugin,
   InlineKit,
+  InlineExtrasKit,
   TableKit,
   MediaKit,
   TocPlugin,
