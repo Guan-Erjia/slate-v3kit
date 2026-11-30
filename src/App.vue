@@ -256,13 +256,51 @@ const readOnly = ref(false);
 
 .editable .code-block {
   margin: 4px 0;
-  padding: 32px 16px 32px 32px;
   border-radius: 6px;
   background-color: oklch(0.97 0 0 / 0.5);
+  overflow: hidden;
+}
+
+.editable .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.editable .code-language {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.editable .code-copy {
+  padding: 2px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.editable .code-copy:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.editable .code-block pre {
+  margin: 0;
+  padding: 24px 16px 32px 32px;
+  overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
-  overflow-x: auto;
   tab-size: 2;
 }
 
@@ -273,7 +311,7 @@ const readOnly = ref(false);
   font-size: inherit;
 }
 
-.editable .code-block > div {
+.editable .code-block pre > code > div {
   min-height: 1.5em;
 }
 
@@ -326,6 +364,48 @@ const readOnly = ref(false);
 
 .editable figure {
   margin: 10px 0;
+}
+
+.editable .image-wrapper {
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+
+.editable .image-resize-handle {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background);
+  border-radius: 2px;
+  background: var(--brand);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.editable .image-block:hover .image-resize-handle {
+  opacity: 1;
+}
+
+.editable .media-caption {
+  width: 100%;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: inherit;
+  outline: none;
+}
+
+.editable .media-caption::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
 }
 
 .editable img {

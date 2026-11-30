@@ -1,5 +1,5 @@
 import { h, type FunctionalComponent } from 'vue'
-import { Node } from 'slate'
+import { Node, Transforms } from 'slate'
 import { ElIcon } from 'element-plus'
 import { Files } from '@element-plus/icons-vue'
 import { createPlatePlugin } from '../core/create-plugin'
@@ -17,26 +17,105 @@ export const ImageElement: FunctionalComponent<PlateElementProps> = (props, { sl
     ? element.caption.map((node: any) => Node.string(node)).filter(Boolean).join(' ')
     : ''
 
+  let figureEl: HTMLElement | null = null
+  let imgEl: HTMLImageElement | null = null
+
+  const originalRef = attributes.ref
+  const setFigureRef = (el: any) => {
+    figureEl = el instanceof HTMLElement ? el : null
+    if (typeof originalRef === 'function') {
+      originalRef(el)
+    } else if (originalRef && typeof originalRef === 'object') {
+      originalRef.value = el
+    }
+  }
+
+  const updateCaption = (event: Event) => {
+    if (!props.path) return
+    Transforms.setNodes(
+      props.editor as any,
+      {
+        caption: [
+          {
+            type: KEYS.p,
+            children: [{ text: (event.target as HTMLInputElement).value }],
+          },
+        ],
+      },
+      { at: props.path },
+    )
+  }
+
+  const startResize = (event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (!props.path) return
+
+    const startX = event.clientX
+    const startWidth = Number.parseFloat(element.width ?? '100') || 100
+    const containerWidth = figureEl?.parentElement?.clientWidth || 1
+    let nextWidth = startWidth
+
+    const onMove = (moveEvent: MouseEvent) => {
+      nextWidth = Math.min(
+        100,
+        Math.max(25, startWidth + ((moveEvent.clientX - startX) / containerWidth) * 100),
+      )
+      if (imgEl) imgEl.style.width = `${nextWidth}%`
+    }
+
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      Transforms.setNodes(
+        props.editor as any,
+        { width: `${Math.round(nextWidth)}%` },
+        { at: props.path! },
+      )
+    }
+
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
   return h(
     'figure',
     {
       ...attributes,
+      ref: setFigureRef,
+      class: ['image-block', attributes.class],
       style: mergeStyle(attributes.style, {
         margin: '10px 0',
         textAlign: element.attributes?.align ?? 'left',
       }),
     },
     [
-      h('img', {
-        src: element.url,
-        alt: element.alt ?? '',
-        style: {
-          maxWidth: '100%',
-          width: element.width ?? '100%',
-          borderRadius: '4px',
-        },
+      h('div', { class: 'image-wrapper' }, [
+        h('img', {
+          ref: (el: any) => {
+            imgEl = el instanceof HTMLImageElement ? el : null
+          },
+          src: element.url,
+          alt: element.alt ?? '',
+          style: {
+            maxWidth: '100%',
+            width: element.width ?? '100%',
+            borderRadius: '4px',
+          },
+        }),
+        h('span', {
+          class: 'image-resize-handle',
+          contentEditable: false,
+          onMousedown: startResize,
+        }),
+      ]),
+      h('input', {
+        class: 'media-caption',
+        value: caption,
+        placeholder: 'Write a caption...',
+        contentEditable: false,
+        onChange: updateCaption,
       }),
-      caption ? h('figcaption', { style: { fontSize: '13px', color: 'var(--muted-foreground)', marginTop: '6px' } }, caption) : null,
       slots.default?.(),
     ],
   )

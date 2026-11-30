@@ -36,6 +36,28 @@ function setList(editor: PlateEditor, listStyleType: string): boolean {
   return true
 }
 
+function applyList(editor: PlateEditor, listStyleType: string): boolean {
+  const blocks = getSelectedBlocks(editor)
+  if (!blocks.length) return false
+
+  Transforms.setNodes(
+    editor as any,
+    { type: KEYS.p, listStyleType, indent: 0, checked: false },
+    { match: blockMatch(editor) },
+  )
+  return true
+}
+
+function clearList(editor: PlateEditor): boolean {
+  const blocks = getSelectedBlocks(editor)
+  if (!blocks.length) return false
+
+  Transforms.unsetNodes(editor as any, ['listStyleType', 'indent', 'checked'], {
+    match: blockMatch(editor),
+  })
+  return true
+}
+
 function changeIndent(editor: PlateEditor, delta: number): boolean {
   const blocks = getSelectedBlocks(editor)
   if (!blocks.length) return false
@@ -88,6 +110,10 @@ export const ListPlugin: PlatePlugin = createPlatePlugin({
     toggleBulleted: () => setList(editor, 'disc'),
     toggleNumbered: () => setList(editor, 'decimal'),
     toggleTodo: () => setList(editor, 'todo'),
+    setBulleted: () => applyList(editor, 'disc'),
+    setNumbered: () => applyList(editor, 'decimal'),
+    setTodo: () => applyList(editor, 'todo'),
+    clear: () => clearList(editor),
     indent: () => changeIndent(editor, 1),
     outdent: () => changeIndent(editor, -1),
   })) as PlatePlugin

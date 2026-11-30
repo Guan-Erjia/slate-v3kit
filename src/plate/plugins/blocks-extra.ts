@@ -166,7 +166,7 @@ export const ColumnGroupPlugin: PlatePlugin = createPlatePlugin({
   node: { isElement: true, type: KEYS.columnGroup },
   render: { node: ColumnGroupElement },
 }).extendTransforms(({ editor }) => ({
-  insert: () => {
+  insert: (count = 2) => {
     const entry = getBlockEntry(editor)
     if (!entry) return false
     const [, path] = entry
@@ -177,16 +177,15 @@ export const ColumnGroupPlugin: PlatePlugin = createPlatePlugin({
       editor as any,
       {
         type: KEYS.columnGroup,
-        children: [
-          {
-            type: KEYS.column,
-            children: [{ type: KEYS.p, children: [{ text }] }],
-          },
-          {
-            type: KEYS.column,
-            children: [{ type: KEYS.p, children: [{ text: '' }] }],
-          },
-        ],
+        children: Array.from({ length: count }, (_, index) => ({
+          type: KEYS.column,
+          children: [
+            {
+              type: KEYS.p,
+              children: [{ text: index === 0 ? text : '' }],
+            },
+          ],
+        })),
       } as any,
       { at: path },
     )

@@ -1,21 +1,72 @@
 import { h, type FunctionalComponent } from 'vue'
-import { Editor, Element, Path, Transforms } from 'slate'
+import { Editor, Element, Node, Path, Transforms } from 'slate'
+import { ElMessage } from 'element-plus'
 import { createPlatePlugin } from '../core/create-plugin'
 import type { PlateElementProps, PlatePlugin } from '../core/types'
 import { mergeStyle } from '../core/utils'
 import { KEYS } from './keys'
 
+const CODE_LANGUAGES = [
+  'plaintext',
+  'javascript',
+  'typescript',
+  'html',
+  'css',
+  'json',
+  'bash',
+  'python',
+  'java',
+  'sql',
+  'markdown',
+]
+
 export const CodeBlockElement: FunctionalComponent<PlateElementProps> = (props, { slots }) => {
   const attributes = props.attributes ?? {}
+  const element = props.element as any
+  const language = element.lang ?? 'plaintext'
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(Node.string(element))
+      ElMessage.success('Copied')
+    } catch {
+      ElMessage.error('Copy failed')
+    }
+  }
+
+  const changeLanguage = (event: Event) => {
+    if (!props.path) return
+    Transforms.setNodes(
+      props.editor as any,
+      { lang: (event.target as HTMLSelectElement).value },
+      { at: props.path },
+    )
+  }
 
   return h(
-    'pre',
+    'div',
     {
       ...attributes,
       class: ['code-block', attributes.class],
       style: mergeStyle(attributes.style),
     },
-    h('code', null, slots.default?.()),
+    [
+      h('div', { class: 'code-block-header', contentEditable: false }, [
+        h(
+          'select',
+          {
+            class: 'code-language',
+            value: language,
+            onChange: changeLanguage,
+          },
+          CODE_LANGUAGES.map((value) =>
+            h('option', { value, selected: value === language }, value),
+          ),
+        ),
+        h('button', { class: 'code-copy', type: 'button', onClick: copyCode }, 'Copy'),
+      ]),
+      h('pre', null, h('code', null, slots.default?.())),
+    ],
   )
 }
 

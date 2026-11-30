@@ -11,7 +11,10 @@
                 <ElDropdownItem command="insertColumnLeft">Insert column left</ElDropdownItem>
                 <ElDropdownItem command="insertColumnRight">Insert column right</ElDropdownItem>
                 <ElDropdownItem command="toggleHeaderRow" divided>Toggle header row</ElDropdownItem>
-                <ElDropdownItem command="deleteRow">Delete row</ElDropdownItem>
+                <ElDropdownItem command="mergeRight">Merge right</ElDropdownItem>
+                <ElDropdownItem command="mergeDown">Merge down</ElDropdownItem>
+                <ElDropdownItem command="unmerge">Unmerge</ElDropdownItem>
+                <ElDropdownItem command="deleteRow" divided>Delete row</ElDropdownItem>
                 <ElDropdownItem command="deleteColumn">Delete column</ElDropdownItem>
                 <ElDropdownItem command="deleteTable">Delete table</ElDropdownItem>
             </ElDropdownMenu>

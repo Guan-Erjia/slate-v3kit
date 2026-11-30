@@ -27,6 +27,26 @@ function createCell(type: string) {
   }
 }
 
+function createCellComponent(tag: 'td' | 'th'): FunctionalComponent<PlateElementProps> {
+  return (props, { slots }) => {
+    const element = props.element as any
+    const attributes = props.attributes ?? {}
+
+    return h(
+      tag,
+      {
+        ...attributes,
+        colSpan: element.colSpan,
+        rowSpan: element.rowSpan,
+      },
+      slots.default?.(),
+    )
+  }
+}
+
+export const TableCellElement = createCellComponent('td')
+export const TableHeaderCellElement = createCellComponent('th')
+
 function getTableInfo(editor: PlateEditor) {
   const tableEntry = Editor.above(editor as any, {
     match: (node: any) => Element.isElement(node) && node.type === KEYS.table,
@@ -139,6 +159,93 @@ function deleteTable(editor: PlateEditor) {
   return true
 }
 
+function appendCellChildren(editor: PlateEditor, path: number[], cell: any) {
+  const children = JSON.parse(JSON.stringify(cell?.children ?? []))
+  if (!children.length) return
+
+  Transforms.insertNodes(editor as any, children, {
+    at: [...path, cell.children.length],
+  })
+}
+
+function mergeRight(editor: PlateEditor) {
+  const info = getTableInfo(editor)
+  if (!info) return false
+
+  const row = info.table.children[info.rowIndex] as any
+  const current = row?.children?.[info.colIndex]
+  const next = row?.children?.[info.colIndex + 1]
+  if (!current || !next) return false
+
+  const cellPath = [...info.tablePath, info.rowIndex, info.colIndex]
+
+  Transforms.setNodes(
+    editor as any,
+    { colSpan: (current.colSpan ?? 1) + (next.colSpan ?? 1) },
+    { at: cellPath },
+  )
+  appendCellChildren(editor, cellPath, next)
+  Transforms.removeNodes(editor as any, {
+    at: [...info.tablePath, info.rowIndex, info.colIndex + 1],
+  })
+  return true
+}
+
+function mergeDown(editor: PlateEditor) {
+  const info = getTableInfo(editor)
+  if (!info) return false
+
+  const currentRow = info.table.children[info.rowIndex] as any
+  const belowRow = info.table.children[info.rowIndex + 1] as any
+  const current = currentRow?.children?.[info.colIndex]
+  const below = belowRow?.children?.[info.colIndex]
+  if (!current || !below) return false
+
+  const cellPath = [...info.tablePath, info.rowIndex, info.colIndex]
+
+  Transforms.setNodes(
+    editor as any,
+    { rowSpan: (current.rowSpan ?? 1) + (below.rowSpan ?? 1) },
+    { at: cellPath },
+  )
+  appendCellChildren(editor, cellPath, below)
+  Transforms.removeNodes(editor as any, {
+    at: [...info.tablePath, info.rowIndex + 1, info.colIndex],
+  })
+  return true
+}
+
+function unmerge(editor: PlateEditor) {
+  const info = getTableInfo(editor)
+  if (!info) return false
+
+  const row = info.table.children[info.rowIndex] as any
+  const current = row?.children?.[info.colIndex]
+  if (!current) return false
+
+  const colSpan = current.colSpan ?? 1
+  const rowSpan = current.rowSpan ?? 1
+  if (colSpan === 1 && rowSpan === 1) return false
+
+  const cellPath = [...info.tablePath, info.rowIndex, info.colIndex]
+
+  Transforms.setNodes(editor as any, { colSpan: 1, rowSpan: 1 }, { at: cellPath })
+
+  for (let index = 1; index < colSpan; index += 1) {
+    Transforms.insertNodes(editor as any, createCell(current.type), {
+      at: [...cellPath.slice(0, -1), info.colIndex + index],
+    })
+  }
+
+  for (let rowOffset = 1; rowOffset < rowSpan; rowOffset += 1) {
+    Transforms.insertNodes(editor as any, createCell(KEYS.tableCell), {
+      at: [...info.tablePath, info.rowIndex + rowOffset, info.colIndex],
+    })
+  }
+
+  return true
+}
+
 function toggleHeaderRow(editor: PlateEditor) {
   const info = getTableInfo(editor)
   if (!info) return false
@@ -181,6 +288,9 @@ export const TablePlugin: PlatePlugin = createPlatePlugin({
     deleteColumn: () => deleteColumn(editor),
     deleteTable: () => deleteTable(editor),
     toggleHeaderRow: () => toggleHeaderRow(editor),
+    mergeRight: () => mergeRight(editor),
+    mergeDown: () => mergeDown(editor),
+    unmerge: () => unmerge(editor),
   })) as PlatePlugin
 
 export const TableRowPlugin = createPlatePlugin({
@@ -192,13 +302,13 @@ export const TableRowPlugin = createPlatePlugin({
 export const TableCellPlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.tableCell,
   node: { isElement: true, type: KEYS.tableCell },
-  render: { as: 'td' },
+  render: { node: TableCellElement },
 })
 
 export const TableHeaderCellPlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.tableHeaderCell,
   node: { isElement: true, type: KEYS.tableHeaderCell },
-  render: { as: 'th' },
+  render: { node: TableHeaderCellElement },
 })
 
 export const TableKit = createPlatePlugin({
