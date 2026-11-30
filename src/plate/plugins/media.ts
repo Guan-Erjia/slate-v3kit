@@ -3,9 +3,12 @@ import { Node } from 'slate'
 import { ElIcon } from 'element-plus'
 import { Files } from '@element-plus/icons-vue'
 import { createPlatePlugin } from '../core/create-plugin'
-import type { PlateElementProps } from '../core/types'
+import type { PlateElementProps, PlatePlugin } from '../core/types'
 import { mergeStyle } from '../core/utils'
 import { KEYS } from './keys'
+import { UploadPlugin } from './upload'
+
+export type MediaKind = 'img' | 'video' | 'audio' | 'file'
 
 export const ImageElement: FunctionalComponent<PlateElementProps> = (props, { slots }) => {
   const element = props.element as any
@@ -77,25 +80,124 @@ export const AudioElement: FunctionalComponent<PlateElementProps> = (props, { sl
   )
 }
 
-export const ImagePlugin = createPlatePlugin({
+export const VideoElement: FunctionalComponent<PlateElementProps> = (props, { slots }) => {
+  const element = props.element as any
+  const attributes = props.attributes ?? {}
+
+  return h(
+    'div',
+    {
+      ...attributes,
+      class: ['video-block', attributes.class],
+    },
+    [
+      h('video', {
+        controls: true,
+        src: element.url,
+        contentEditable: false,
+        style: { width: element.width ?? '100%', maxWidth: '100%', borderRadius: '4px' },
+      }),
+      slots.default?.(),
+    ],
+  )
+}
+
+const voidChildren = () => [{ text: '' }]
+
+export const ImagePlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.image,
   node: { isElement: true, isVoid: true, type: KEYS.image },
   render: { node: ImageElement },
-})
+}).extendTransforms(({ editor }) => ({
+  insert: (url: string, extra: Record<string, any> = {}) =>
+    editor.tf.insertBlock({
+      type: KEYS.image,
+      url,
+      width: '100%',
+      ...extra,
+      children: voidChildren(),
+    }),
+})) as PlatePlugin
 
-export const FilePlugin = createPlatePlugin({
+export const FilePlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.file,
   node: { isElement: true, isVoid: true, type: KEYS.file },
   render: { node: FileElement },
-})
+}).extendTransforms(({ editor }) => ({
+  insert: (url: string, name = 'file', extra: Record<string, any> = {}) =>
+    editor.tf.insertBlock({ type: KEYS.file, url, name, ...extra, children: voidChildren() }),
+})) as PlatePlugin
 
-export const AudioPlugin = createPlatePlugin({
+export const AudioPlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.audio,
   node: { isElement: true, isVoid: true, type: KEYS.audio },
   render: { node: AudioElement },
-})
+}).extendTransforms(({ editor }) => ({
+  insert: (url: string, extra: Record<string, any> = {}) =>
+    editor.tf.insertBlock({ type: KEYS.audio, url, ...extra, children: voidChildren() }),
+})) as PlatePlugin
+
+export const VideoPlugin: PlatePlugin = createPlatePlugin({
+  key: KEYS.video,
+  node: { isElement: true, isVoid: true, type: KEYS.video },
+  render: { node: VideoElement },
+}).extendTransforms(({ editor }) => ({
+  insert: (url: string, extra: Record<string, any> = {}) =>
+    editor.tf.insertBlock({ type: KEYS.video, url, width: '100%', ...extra, children: voidChildren() }),
+})) as PlatePlugin
+
+function nameFromUrl(url: string) {
+  try {
+    const last = new URL(url, typeof window !== 'undefined' ? window.location.href : 'http://localhost').pathname.split('/').filter(Boolean).pop()
+    return last ? decodeURIComponent(last) : 'file'
+  } catch {
+    return 'file'
+  }
+}
+
+/** Accepted file types per media kind (used by file pickers). */
+export const MEDIA_ACCEPT: Record<MediaKind, string> = {
+  img: 'image/*',
+  video: 'video/*',
+  audio: 'audio/*',
+  file: '*/*',
+}
+
+/**
+ * Insert helpers shared by the toolbar, slash menu and import code:
+ * `editor.tf.media.insertFromUrl(kind, url)` and
+ * `await editor.tf.media.insertFromFile(kind, file)` (uses the upload plugin).
+ */
+export const MediaPlugin: PlatePlugin = createPlatePlugin({
+  key: KEYS.media,
+  dependencies: [KEYS.upload],
+}).extendTransforms(({ editor }) => {
+  const insertFromUrl = (kind: MediaKind, url: string, name?: string) => {
+    const tf = editor.tf as any
+    switch (kind) {
+      case 'img':
+        return tf.img.insert(url)
+      case 'video':
+        return tf.video.insert(url)
+      case 'audio':
+        return tf.audio.insert(url)
+      default:
+        return tf.file.insert(url, name ?? nameFromUrl(url))
+    }
+  }
+
+  return {
+    media: {
+      insertFromUrl,
+      insertFromFile: async (kind: MediaKind, file: File) => {
+        const result = await (editor.api as any).upload.file(file)
+        return insertFromUrl(kind, result.url, result.name)
+      },
+    },
+  }
+}) as PlatePlugin
 
 export const MediaKit = createPlatePlugin({
   key: 'mediaKit',
-  plugins: [ImagePlugin, FilePlugin, AudioPlugin],
+  plugins: [UploadPlugin, ImagePlugin, FilePlugin, AudioPlugin, VideoPlugin, MediaPlugin],
 })

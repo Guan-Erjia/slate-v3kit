@@ -16,6 +16,7 @@ import { NodeIdPlugin } from '../plugins/node-id'
 import { TextStyleKit } from '../plugins/styles'
 import { BlockExtrasKit } from '../plugins/blocks-extra'
 import { InlineExtrasKit } from '../plugins/inline-extra'
+import { SerializePlugin } from '../plugins/serialize'
 
 /**
  * The app's plugin registry. Adding/removing a feature is now a matter of
@@ -40,4 +41,5 @@ export const appPlugins: PlatePlugin[] = [
   ExitBreakPlugin,
   TrailingBlockPlugin,
   NodeIdPlugin,
+  SerializePlugin,
 ]

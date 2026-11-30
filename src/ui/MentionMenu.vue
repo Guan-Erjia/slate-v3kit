@@ -29,15 +29,15 @@ interface TriggerState {
 const editor = useEditorRef()
 const selection = useEditorState((current) => current.selection)
 
-const users = ['Alice', 'Bob', 'Charlie']
+const users = computed<string[]>(() => editor.getOption('mention', 'users') ?? [])
 const trigger = shallowRef<TriggerState | null>(null)
 const activeIndex = ref(0)
 const position = ref({ top: '0px', left: '0px' })
 
 const filtered = computed(() => {
     const query = trigger.value?.query.toLowerCase() ?? ''
-    if (!query) return users
-    return users.filter((user) => user.toLowerCase().includes(query))
+    if (!query) return users.value
+    return users.value.filter((user) => user.toLowerCase().includes(query))
 })
 
 const open = computed(() => !!trigger.value)

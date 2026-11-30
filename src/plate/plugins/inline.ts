@@ -119,6 +119,8 @@ function insertMention(editor: PlateEditor, value: string) {
 export const MentionPlugin: PlatePlugin = createPlatePlugin({
   key: KEYS.mention,
   node: { isElement: true, isInline: true, isVoid: true, type: KEYS.mention },
+  /** Override with `MentionPlugin.configure({ options: { users: [...] } })`. */
+  options: { users: ['Alice', 'Bob', 'Charlie'] as string[] },
   render: { node: MentionElement },
 }).extendTransforms(({ editor }) => ({
   insert: (value: string) => insertMention(editor, value),

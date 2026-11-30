@@ -15,7 +15,7 @@ import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus'
 import { useEditorRef, useEditorState } from '../plate'
 
 const editor = useEditorRef()
-const users = ['Alice', 'Bob', 'Charlie']
+const users: string[] = editor.getOption('mention', 'users') ?? []
 
 const disabled = useEditorState((current) => !current.selection)
 

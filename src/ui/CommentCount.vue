@@ -6,9 +6,7 @@
 </template>
 <script setup lang="ts">
 import { MessageSquare } from 'lucide-vue-next'
-import { discussionsData } from '../components/comment/uitls'
-
-const count = discussionsData.reduce((total, discussion) => total + discussion.comments.length, 0)
+import { openCommentCount as count } from '../components/comment/store'
 </script>
 <style>
 .comment-count {

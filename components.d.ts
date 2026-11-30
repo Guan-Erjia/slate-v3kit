@@ -10,5 +10,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     Comment: typeof import('./src/components/comment/index.vue')['default']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
+    Suggestion: typeof import('./src/components/suggestion/index.vue')['default']
   }
 }

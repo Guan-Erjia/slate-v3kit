@@ -45,6 +45,22 @@ export function createDefaultApi(editor: PlateEditor): AnyObject {
     },
     findPath: (node: any) => DOMEditor.findPath(editor as any, node),
     string: (node: any) => Editor.string(editor as any, node),
+    /** Path of the top-level block that contains the selection (or `undefined`). */
+    getBlockPath: (): number[] | undefined => {
+      const { selection } = editor
+      if (!selection) return undefined
+      return selection.anchor.path.slice(0, 1)
+    },
+    /** Document value (the editor children). */
+    getValue: () => editor.children,
+    /** Scrolls the DOM element of a node into view. */
+    scrollToNode: (node: any, options: ScrollIntoViewOptions = { behavior: 'smooth', block: 'center' }) => {
+      try {
+        DOMEditor.toDOMNode(editor as any, node).scrollIntoView(options)
+      } catch {
+        // node not mounted
+      }
+    },
   }
 }
 
@@ -99,6 +115,43 @@ export function createDefaultTransforms(editor: PlateEditor): AnyObject {
       )
     },
     focus: () => DOMEditor.focus(editor as any),
+    insertNodes: (nodes: any, options?: AnyObject) =>
+      Transforms.insertNodes(editor as any, nodes, options as any),
+    setNodes: (props: AnyObject, options?: AnyObject) =>
+      Transforms.setNodes(editor as any, props, options as any),
+    unsetNodes: (props: string | string[], options?: AnyObject) =>
+      Transforms.unsetNodes(editor as any, props, options as any),
+    removeNodes: (options?: AnyObject) => Transforms.removeNodes(editor as any, options as any),
+    /**
+     * Inserts a block right after the block containing the selection, or at
+     * the end of the document when there is no selection.
+     */
+    insertBlock: (node: any, options: { select?: boolean } = {}) => {
+      const blockPath = editor.selection ? editor.selection.anchor.path.slice(0, 1) : undefined
+      const at = blockPath ? [blockPath[0] + 1] : [editor.children.length]
+
+      Transforms.insertNodes(editor as any, node, { at, select: options.select ?? false })
+
+      // Keep a paragraph after trailing void blocks so the caret has somewhere to go.
+      return at
+    },
+    /**
+     * Replaces the whole document through operations, so the change is part of
+     * the undo history and the selection is reset safely.
+     */
+    setValue: (value: any[]) => {
+      const next = value.length
+        ? value
+        : [{ type: editor.getType('p') || 'p', children: [{ text: '' }] }]
+
+      Editor.withoutNormalizing(editor as any, () => {
+        Transforms.deselect(editor as any)
+        for (let i = editor.children.length - 1; i >= 0; i--) {
+          Transforms.removeNodes(editor as any, { at: [i] })
+        }
+        Transforms.insertNodes(editor as any, next as any, { at: [0] })
+      })
+    },
   }
 }
 

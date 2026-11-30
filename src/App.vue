@@ -3,7 +3,6 @@ import { ref } from 'vue';
 import {
   Bold,
   Code,
-  Download,
   FileUp,
   Highlighter,
   Image as ImageIcon,
@@ -13,7 +12,6 @@ import {
   SquareChevronDown,
   Strikethrough,
   Underline,
-  Upload,
   Video,
 } from 'lucide-vue-next';
 import { KEYS, Plate, PlateContent } from './plate';
@@ -38,6 +36,12 @@ import InsertMenu from './ui/InsertMenu.vue';
 import FontSizeControl from './ui/FontSizeControl.vue';
 import MoreMenu from './ui/MoreMenu.vue';
 import PlaceholderButton from './ui/PlaceholderButton.vue';
+import CommandButton from './ui/CommandButton.vue';
+import MediaButton from './ui/MediaButton.vue';
+import ExportMenu from './ui/ExportMenu.vue';
+import CommentButton from './ui/CommentButton.vue';
+import SuggestionModeButton from './ui/SuggestionModeButton.vue';
+import ImportMenu from './ui/ImportMenu.vue';
 import CommentCount from './ui/CommentCount.vue';
 import ModeButton from './ui/ModeButton.vue';
 import SlashMenu from './ui/SlashMenu.vue';
@@ -59,8 +63,8 @@ const readOnly = ref(false);
         <PlaceholderButton title="AI"><Sparkles /></PlaceholderButton>
       </ButtonGroup>
       <ButtonGroup>
-        <PlaceholderButton title="Export"><Download /></PlaceholderButton>
-        <PlaceholderButton title="Import"><Upload /></PlaceholderButton>
+        <ExportMenu />
+        <ImportMenu />
       </ButtonGroup>
       <ButtonGroup>
         <InsertMenu />
@@ -81,7 +85,7 @@ const readOnly = ref(false);
         <ListButton action="toggleBulleted" title="Bulleted list" />
         <ListButton action="toggleNumbered" title="Numbered list" />
         <ListButton action="toggleTodo" title="Todo list" />
-        <PlaceholderButton title="Toggle block"><SquareChevronDown /></PlaceholderButton>
+        <CommandButton title="Toggle block" command="toggleNode.insert"><SquareChevronDown /></CommandButton>
       </ButtonGroup>
       <ButtonGroup>
         <LinkButton />
@@ -90,10 +94,10 @@ const readOnly = ref(false);
         <MentionButton />
       </ButtonGroup>
       <ButtonGroup>
-        <PlaceholderButton title="Image"><ImageIcon /></PlaceholderButton>
-        <PlaceholderButton title="Video"><Video /></PlaceholderButton>
-        <PlaceholderButton title="Audio"><Music /></PlaceholderButton>
-        <PlaceholderButton title="File"><FileUp /></PlaceholderButton>
+        <MediaButton kind="img" title="Image"><ImageIcon /></MediaButton>
+        <MediaButton kind="video" title="Video"><Video /></MediaButton>
+        <MediaButton kind="audio" title="Audio"><Music /></MediaButton>
+        <MediaButton kind="file" title="File"><FileUp /></MediaButton>
       </ButtonGroup>
       <ButtonGroup>
         <LineHeightButton title="Line height" />
@@ -103,7 +107,9 @@ const readOnly = ref(false);
       </ButtonGroup>
       <ButtonGroup>
         <MarkButton type="highlight" title="Highlight"><Highlighter /></MarkButton>
+        <CommentButton />
         <CommentCount />
+        <SuggestionModeButton />
         <ModeButton v-model="readOnly" />
       </ButtonGroup>
     </Toolbar>
